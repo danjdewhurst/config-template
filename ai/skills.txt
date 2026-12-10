@@ -3,4 +3,4 @@
 # install.sh installs any that are missing. Update them with: bunx skills update -g
 #
 # An example. Delete it or add your own:
-forjd/better-writing better-writing
+danjdewhurst/blue-pencil blue-pencil
