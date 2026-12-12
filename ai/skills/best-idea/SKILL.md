@@ -15,7 +15,7 @@ Claude Code fills in that line. In other agents, use any text the user typed wit
 
 Two scripts are next to this file, in this skill's directory (Claude Code shows it as the base directory of the skill). In the steps, `<dir>` means that directory.
 
-- `sh <dir>/snapshot.sh [<checkout>]` prints a snapshot of a git checkout (default: the current directory). Status, `HEAD`, the branch, the refs and the stash names print as text. The local config, diff, untracked files and hooks print as one hash each.
+- `sh <dir>/snapshot.sh [<checkout>]` prints a snapshot of a git checkout (default: the current directory). Status, `HEAD`, the branch, the refs and the stash names print as text. The local config, index, unstaged diff, untracked files and hooks print as one hash each.
 - `python3 <dir>/judge.py` makes the shuffled IDs for a round, and checks a judge's answer. Exit 1 means a bad answer. Exit 2 means that your command is wrong: fix the command, and do not start a new judge.
 
 ## Read the arguments
@@ -76,7 +76,7 @@ Check these before step 1, because the steps after them are costly:
    | 2 | the 5 that survived | best 3 picked, 2 cut |
    | 3 | the 3 that survived | all 3 ranked, none cut |
 
-   Before round 1, if the project is a git repo, run `sh <dir>/snapshot.sh <checkout>`, where `<checkout>` is the root of the user's checkout. Use the same path in every later run. Its `head` line is the judged commit. If the project is not a git repo, tell the user in one line that the rounds have no check for changes.
+   Before round 1, if the project is a git repo, run `sh <dir>/snapshot.sh <checkout>`, where `<checkout>` is the root of the user's checkout. Use the same path in every later run. Stop and tell the user if any snapshot fails. Its `head` line is the judged commit. If the project is not a git repo, tell the user in one line that the rounds have no check for changes.
 
    For each round:
    - Run `python3 <dir>/judge.py map <fixed numbers of the ideas that are left>`. Its output, for example `K=7 B=3 Q=1`, is the map from ID to idea. Put the ideas in the brief in the order of the map, each with its ID.
