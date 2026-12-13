@@ -19,6 +19,10 @@ Account for sandbox network limits. Report tests that need network access.
 ## Pull requests
 
 Open a PR only on request. Merge only on request. Follow these steps for new PRs and step 4 for existing PR feedback.
+<codex agents>
+
+If the parent is Codex or GPT, always use `gpt-6.3-astra` at `high` effort for every PR reviewer, including retries. If unavailable, report the gap without substituting another model.
+</codex agents>
 
 1. Use a nondefault branch. Open ready unless asked for a draft.
 2. Read the diff. Choose 1–5 focuses by potential harm, always correctness. Agent rules, skills, CI and installers always require security, even in Markdown. For other docs alone use only correctness to check accuracy against code. Add relevant tests, performance or other risks in priority order.

@@ -26,6 +26,8 @@ Global instructions and skills for Claude Code, Codex and the shared `~/.agents`
 
 ## Change the instructions
 
+For PR reviews, Codex and GPT parents use `gpt-6.3-astra` at `high` effort. To select a different reviewer model, edit the Pull requests section in [AGENTS.src.md](AGENTS.src.md). Claude keeps its default model selection.
+
 Edit `ai/AGENTS.src.md`, not `~/.claude/CLAUDE.md`, which links to the rendered copy. Then:
 
 ```sh
@@ -99,3 +101,5 @@ To change either list on one machine only, put the same syntax in `~/.ai-config.
 ## settings.json stays per machine
 
 `~/.claude/settings.json` isn't in this repo, because most of it is machine-specific: MCP servers, notifications, effort level. `install.sh` only merges in two keys, `env.CLAUDE_CODE_SHELL` and `autoMemoryEnabled: false`, and keeps a `settings.json.ai-config.bak` the first time it changes an existing file. Auto memory is off so that what agents should know lives in this repo, where you can read and review it.
+
+_Last updated: 2026-12-13_

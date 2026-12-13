@@ -72,6 +72,14 @@ class Renders(unittest.TestCase):
                 suffix = f"\nConfig repo: `{self.tmp.parent}`\n" + note.read_text()
                 self.assertEqual(self.render(note.stem), [s + suffix for s in base])
 
+    def test_pr_reviewer_model(self):
+        claude, shared, codex = self.render()
+        reviews = codex.split("## Pull requests", 1)[1]
+        rule = next(line for line in reviews.splitlines() if "Codex or GPT" in line)
+        self.assertRegex(rule, r"`[^`]+` at `[^`]+` effort")
+        self.assertIn(rule, shared)
+        self.assertNotIn(rule, claude)
+
     def test_agent_blocks(self):
         (self.tmp / "AGENTS.src.md").write_text(
             "shared\n<claude>\nfirst\n</claude>\n<codex agents>\nsecond\n</codex agents>\n"
