@@ -14,5 +14,7 @@ known_hosts*
 # OS
 .DS_Store
 
+__pycache__/
+
 # Rendered per machine by ai/build.sh
 ai/build/
