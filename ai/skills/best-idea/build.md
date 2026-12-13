@@ -29,4 +29,4 @@ Without a remote explain and Finish. Otherwise `git push -u origin <branch>`. Op
 
 ## Finish
 
-In Claude use ExitWorktree with action keep. Check the snapshot. Verify and allow only task branch changes and the expected info/exclude edit. Report changes, work, branch, base and built commits, worktree path and `git worktree remove <path>`.
+In Claude use ExitWorktree with action keep. Check the snapshot. Allow only verified changes to the new branch (reported branch for Ship existing) and the verified info/exclude edit. Report changes, work, branch, base and built commits, worktree path and `git worktree remove <path>`.

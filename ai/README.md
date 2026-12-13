@@ -78,7 +78,7 @@ Before the judges start, `snapshot.sh <root> save` prints HEAD, a temporary file
 
 If save cannot use temporary storage outside the checkout, it prints the full snapshot. Omit the mode to compare manually. Snapshots detect local changes at the time of each check. They cannot detect pushes or identify the author. See [snapshot.sh](skills/best-idea/snapshot.sh) for other limits.
 
-Run `bash tests/snapshot.sh` from the repo root on Linux or macOS.
+From the repo root on Linux or macOS, run `bash tests/snapshot.sh` for checkout safety and `python3 -m unittest discover -s tests` for instruction files and renders.
 
 ## Add an agent
 

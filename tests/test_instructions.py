@@ -1,4 +1,4 @@
-"""Check instruction files without touching installed links or local overrides."""
+"""Check the template without changing installed links or reading local overrides."""
 import os
 from pathlib import Path
 import re
@@ -18,49 +18,65 @@ class Instructions(unittest.TestCase):
                 _, header, _ = skill.read_text().split("---\n", 2)
                 self.assertIn(f"name: {skill.parent.name}", header.splitlines())
                 self.assertRegex(header, r"(?m)^description: +\S")
+                if skill.parent.name in {"best-idea", "ship"}:
+                    self.assertIn("disable-model-invocation: true", header.splitlines())
+                    self.assertIn("Merge only on request.", skill.read_text())
+                    policy = (skill.parent / "agents/openai.yaml").read_text()
+                    self.assertRegex(policy, r"(?m)^policy:\s*\n +allow_implicit_invocation: false$")
 
     def test_relative_links(self):
-        docs = [ROOT / "AGENTS.md", AI / "README.md", AI / "AGENTS.src.md"]
+        docs = [ROOT / "AGENTS.md", ROOT / "README.md", AI / "README.md", AI / "AGENTS.src.md"]
         docs.extend((AI / "skills").glob("*/*.md"))
+        docs.extend((AI / "hosts").glob("*.md"))
         for doc in docs:
-            for target in re.findall(r"\]\(([^)#]+)", doc.read_text()):
+            body = doc.read_text()
+            links = re.findall(r"\]\(([^)#]+)", body)
+            if doc == AI / "skills/best-idea/SKILL.md":
+                self.assertTrue({"selection.md", "build.md"}.issubset(links))
+            for target in links:
                 if "://" not in target:
                     self.assertTrue((doc.parent / target).exists(), f"{doc}: {target}")
+            for path in re.findall(r"~/Projects/config/([\w/-]+\.md)\b", body):
+                self.assertTrue((ROOT / path).is_file(), f"{doc}: {path}")
+
+
+class Renders(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.tmp = Path(temp.name)
+        for name in ("build.sh", "agents.conf", "AGENTS.src.md"):
+            shutil.copy(AI / name, self.tmp)
+        hostname = self.tmp / "hostname"
+        hostname.write_text('#!/bin/sh\necho "$TEST_HOST"\n')
+        hostname.chmod(0o755)
+
+    def render(self, host="unlisted-test-host"):
+        env = dict(os.environ, HOME=str(self.tmp), TEST_HOST=host.upper(),
+                   PATH=str(self.tmp) + os.pathsep + os.environ["PATH"])
+        subprocess.run([self.tmp / "build.sh"], env=env, check=True, capture_output=True)
+        outputs = ["claude/CLAUDE.md", "agents/AGENTS.md", "codex/AGENTS.md"]
+        return [(self.tmp / "build" / path).read_text() for path in outputs]
 
     def test_host_renders(self):
-        with tempfile.TemporaryDirectory() as directory:
-            tmp = Path(directory)
-            for name in ("build.sh", "agents.conf", "AGENTS.src.md"):
-                shutil.copy(AI / name, tmp)
-            shutil.copytree(AI / "hosts", tmp / "hosts")
-            hostname = tmp / "hostname"
-            hostname.write_text('#!/bin/sh\necho "$TEST_HOST"\n')
-            hostname.chmod(0o755)
-            env = dict(os.environ, HOME=directory, PATH=directory + os.pathsep + os.environ["PATH"])
-            outputs = ["claude/CLAUDE.md", "agents/AGENTS.md", "codex/AGENTS.md"]
-
-            def render(host):
-                subprocess.run([tmp / "build.sh"], env=dict(env, TEST_HOST=host.upper()),
-                               check=True, stdout=subprocess.DEVNULL)
-                return [(tmp / "build" / path).read_text() for path in outputs]
-
-            base = render("unlisted-test-host")
-            for body in base:
-                self.assertTrue(body.strip())
-            for note in (tmp / "hosts").glob("*.md"):
-                with self.subTest(host=note.stem):
-                    self.assertEqual(render(note.stem), [s + note.read_text() for s in base])
+        base = self.render()
+        for body in base:
+            self.assertTrue(body.strip())
+        if (AI / "hosts").is_dir():
+            shutil.copytree(AI / "hosts", self.tmp / "hosts")
+        for note in (self.tmp / "hosts").glob("*.md"):
+            with self.subTest(host=note.stem):
+                self.assertEqual(self.render(note.stem), [s + note.read_text() for s in base])
 
     def test_agent_blocks(self):
-        # Claude and Codex have different guidance. The shared render gets neither.
-        with tempfile.TemporaryDirectory() as directory:
-            tmp = Path(directory)
-            for name in ("build.sh", "agents.conf"):
-                shutil.copy(AI / name, tmp)
-            (tmp / "AGENTS.src.md").write_text(
-                "shared\n<claude>\nfirst\n</claude>\n<codex>\nsecond\n</codex>\n")
-            subprocess.run([tmp / "build.sh"], env=dict(os.environ, HOME=directory),
-                           check=True, stdout=subprocess.DEVNULL)
-            self.assertEqual((tmp / "build/claude/CLAUDE.md").read_text(), "shared\nfirst\n")
-            self.assertEqual((tmp / "build/codex/AGENTS.md").read_text(), "shared\nsecond\n")
-            self.assertEqual((tmp / "build/agents/AGENTS.md").read_text(), "shared\n")
+        (self.tmp / "AGENTS.src.md").write_text(
+            "shared\n<claude>\nfirst\n</claude>\n<codex agents>\nsecond\n</codex agents>\n")
+        self.assertEqual(self.render(), ["shared\nfirst\n", "shared\nsecond\n", "shared\nsecond\n"])
+
+    def test_bad_tags(self):
+        for source in ("<unknown>\n</unknown>", "<claude>\n<codex>\n</codex>\n</claude>", "<claude>"):
+            with self.subTest(source=source):
+                (self.tmp / "AGENTS.src.md").write_text(source + "\n")
+                with self.assertRaises(subprocess.CalledProcessError) as error:
+                    self.render()
+                self.assertIn(b"AGENTS.src.md:", error.exception.stderr)
