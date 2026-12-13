@@ -1,3 +1,3 @@
 
-# This machine: my-laptop
-I'm here on macOS. Localhost, GUI apps and browser work. SSH reaches all servers in ~/Projects/config/AGENTS.md. See ~/Projects/config/machines/my-laptop.md.
+# This machine
+I'm here on macOS. Localhost, GUI apps and browser work. SSH reaches all servers in the config repo's AGENTS.md. See its machines/my-laptop.md.

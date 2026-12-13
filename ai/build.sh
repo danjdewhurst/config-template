@@ -85,6 +85,7 @@ for entry in ${AGENT_DIRS[@]+"${AGENT_DIRS[@]}"}; do
     exit 1
   fi
   if [ -n "$HOST_FILE" ]; then
+    printf '\nConfig repo: `%s`\n' "${REPO%/*}" >> "$out.tmp"
     cat "$HOST_FILE" >> "$out.tmp"
   fi
   mv "$out.tmp" "$out"

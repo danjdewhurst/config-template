@@ -55,7 +55,7 @@ A tag name is the agent's directory without the dot: `~/.claude` is `claude`. An
 
 `hosts/<hostname>.md` is added to the end of every render on the machine with that short hostname, in lowercase (`hostname -s | tr A-Z a-z`). Put in it what changes how an agent should behave there: headless or not, which URLs you can open, and what the machine can reach. The full notes stay in `../machines/`.
 
-The template ships two examples, `hosts/my-laptop.md` and `hosts/my-server.md`. Rename them to your hostnames. A machine with no file gets only `AGENTS.src.md`, and `build.sh` prints the file name it looked for. After you edit a host file, run `build.sh` on that machine.
+The template ships two examples, `hosts/my-laptop.md` and `hosts/my-server.md`. Rename them to your hostnames and update the URLs and paths inside. The build adds the absolute config repo path before the host note so its paths work from other projects. A machine with no file gets only `AGENTS.src.md`, and `build.sh` prints the file name it looked for. After you edit a host file, run `build.sh` on that machine.
 
 ## Skills
 
