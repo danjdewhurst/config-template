@@ -1,6 +1,6 @@
 ---
 name: infra
-description: My machines, SSH, servers, VMs, networking, DNS, Tailscale, deployments and hosting. Add your machine and domain names here.
+description: My machines, SSH, servers, VMs, network, DNS, Tailscale, deployments and hosting.
 ---
 
-Follow ~/Projects/config/AGENTS.md first, then relevant machine/network notes. Check live state. Ask before server changes. Keep secrets out of the repo and correct stale notes.
+Follow ~/Projects/config/AGENTS.md then relevant notes. Verify live. Ask before server changes. Protect secrets and correct stale notes.

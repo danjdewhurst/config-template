@@ -1,14 +1,12 @@
 ---
 name: ship
-description: Explicit /ship or $ship only. Decide, finish and ship via PR.
+description: Explicit /ship or $ship only. Finish via PR.
 disable-model-invocation: true
-argument-hint: "[extra instructions]"
+argument-hint: "[instructions]"
 ---
 
-$ARGUMENTS (or command text) overrides defaults and supplies the task if none is pending.
+Apply latest recommendations. $ARGUMENTS or command supplies any missing task and overrides defaults. Decide except required approvals, missing credentials, costly dilemmas and destructive or hard-to-undo actions outside the PR (production deploys, server changes, data loss, default force-push).
 
-Adopt your latest recommendations. Decide remaining options and questions yourself. Preserve the user's approval rules. Ask only for missing credentials, costly unresolved choices or destructive or hard-to-undo actions outside the PR, including production deploys, server changes, data deletion and default-branch force pushes.
+Finish code/tests/docs. Pass tests, lint and type checks. In Git branch if on default, then commit. With a remote follow global “Pull requests” rules. Without a remote finish locally. Merge only on request.
 
-Complete code, tests and docs. Run and fix tests, lint and type checks. Branch off default if on it. Commit in Git. With a remote, open a PR and follow the global “Pull requests” rules. Merge only on request. Without a remote finish locally.
-
-Report PR link or reason absent, decisions, omissions and reasons.
+Report decisions, omissions with reasons and PR link or why absent.

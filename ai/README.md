@@ -63,7 +63,7 @@ The template ships two examples, `hosts/my-laptop.md` and `hosts/my-server.md`. 
 |---|---|
 | `infra` | Points agents at this repo's notes when a task touches your machines or network. Edit its `description` to list your machine names |
 | `best-idea` | Slash command only (`/best-idea`, or `$best-idea` in Codex): writes 10 ideas for the project, then three fresh judge subagents cut them to 5, then 3, then rank the last 3. Shows the winner and stops, unless you add `--build` (build and commit in a new worktree) or `--ship` (also a PR) |
-| `ship` | Slash command only (`/ship`, or `$ship` in Codex): take your own recommendations, ask nothing, open a PR |
+| `ship` | Slash command only (`/ship`, or `$ship` in Codex): apply recommendations, respect approval rules and open a PR. Merge only on request |
 | `blue-pencil` | An example external skill, from [danjdewhurst/blue-pencil](https://github.com/danjdewhurst/blue-pencil), listed in `skills.txt`. Edits, reviews and drafts prose so it reads clear, specific and human |
 
 `install.sh` installs anything in `skills.txt` that's missing, with `bunx skills add -g`. The CLI keeps one copy in `~/.agents/skills`, which Codex reads directly, and links it into `~/.claude/skills`. If bun is missing, it installs it with the official installer from bun.sh. To update those skills, run `bunx skills update -g`. `install.sh` doesn't remove skills: to drop one, delete its line and run `bunx skills remove -g <skill> -y` on each machine.
@@ -72,7 +72,7 @@ To add a skill kept in this repo, add a directory under `skills/` and re-run `in
 
 ## How best-idea checks a checkout
 
-Only `--build` and `--ship` need [build.md](skills/best-idea/build.md). The first commits locally. The second also opens a PR. Merge requires a separate request.
+New ideas use [selection.md](skills/best-idea/selection.md). Skip selection to implement a previous winner. Only `--build` and `--ship` need [build.md](skills/best-idea/build.md). The first commits locally. The second also opens a PR. Merge requires a separate request.
 
 Before the judges start, `snapshot.sh <root> save` prints HEAD, a temporary file path and a digest on separate lines. Each `snapshot.sh <root> check "<file>" <digest>` reuses that baseline and prints only the differences or `unchanged`. Both results exit 0. A failed check exits nonzero. Stop if the file or digest is lost. Remove the file after the final check or on early exit.
 
