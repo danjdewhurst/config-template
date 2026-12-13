@@ -21,6 +21,7 @@ class Instructions(unittest.TestCase):
                 if skill.parent.name in {"best-idea", "ship"}:
                     self.assertIn("disable-model-invocation: true", header.splitlines())
                     self.assertIn("Merge only on request.", skill.read_text())
+                if "disable-model-invocation: true" in header.splitlines():
                     policy = (skill.parent / "agents/openai.yaml").read_text()
                     self.assertRegex(policy, r"(?m)^policy:\s*\n +allow_implicit_invocation: false$")
 
@@ -30,21 +31,23 @@ class Instructions(unittest.TestCase):
         docs.extend((AI / "hosts").glob("*.md"))
         for doc in docs:
             body = doc.read_text()
-            links = re.findall(r"\]\(([^)#]+)", body)
+            links = re.findall(r"\]\(\s*([^\s)#]+)", body)
             if doc == AI / "skills/best-idea/SKILL.md":
                 self.assertTrue({"selection.md", "build.md"}.issubset(links))
             for target in links:
-                if "://" not in target:
+                if not re.match(r"(?:[a-zA-Z][a-zA-Z0-9+.-]*:|//)", target):
                     self.assertTrue((doc.parent / target).exists(), f"{doc}: {target}")
-            for path in re.findall(r"~/Projects/config/([\w/-]+\.md)\b", body):
-                self.assertTrue((ROOT / path).is_file(), f"{doc}: {path}")
+            if doc.parent == AI / "hosts":
+                for path in re.findall(r"\b((?:machines|network|scripts)/[\w./-]*\w)", body):
+                    self.assertTrue((ROOT / path).is_file(), f"{doc}: {path}")
 
 
 class Renders(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.tmp = Path(temp.name)
+        self.tmp = Path(temp.name).resolve() / "sample repo" / "ai"
+        self.tmp.mkdir(parents=True)
         for name in ("build.sh", "agents.conf", "AGENTS.src.md"):
             shutil.copy(AI / name, self.tmp)
         hostname = self.tmp / "hostname"
@@ -53,7 +56,7 @@ class Renders(unittest.TestCase):
 
     def render(self, host="unlisted-test-host"):
         env = dict(os.environ, HOME=str(self.tmp), TEST_HOST=host.upper(),
-                   PATH=str(self.tmp) + os.pathsep + os.environ["PATH"])
+                   PATH=str(self.tmp) + os.pathsep + "/usr/bin:/bin")
         subprocess.run([self.tmp / "build.sh"], env=env, check=True, capture_output=True)
         outputs = ["claude/CLAUDE.md", "agents/AGENTS.md", "codex/AGENTS.md"]
         return [(self.tmp / "build" / path).read_text() for path in outputs]
@@ -66,17 +69,27 @@ class Renders(unittest.TestCase):
             shutil.copytree(AI / "hosts", self.tmp / "hosts")
         for note in (self.tmp / "hosts").glob("*.md"):
             with self.subTest(host=note.stem):
-                self.assertEqual(self.render(note.stem), [s + note.read_text() for s in base])
+                suffix = f"\nConfig repo: `{self.tmp.parent}`\n" + note.read_text()
+                self.assertEqual(self.render(note.stem), [s + suffix for s in base])
 
     def test_agent_blocks(self):
         (self.tmp / "AGENTS.src.md").write_text(
-            "shared\n<claude>\nfirst\n</claude>\n<codex agents>\nsecond\n</codex agents>\n")
-        self.assertEqual(self.render(), ["shared\nfirst\n", "shared\nsecond\n", "shared\nsecond\n"])
+            "shared\n<claude>\nfirst\n</claude>\n<codex agents>\nsecond\n</codex agents>\n"
+            "<codex>\nthird\n</codex>\n")
+        self.assertEqual(self.render(), ["shared\nfirst\n", "shared\nsecond\n", "shared\nsecond\nthird\n"])
 
     def test_bad_tags(self):
-        for source in ("<unknown>\n</unknown>", "<claude>\n<codex>\n</codex>\n</claude>", "<claude>"):
+        cases = {
+            "<unknown>\n</unknown>": b"unknown agent",
+            "<claude>\n<codex>\n</codex>\n</claude>": b"nested tag",
+            "<claude>": b"unclosed <claude>",
+            "</claude>": b"closing tag with nothing open",
+            "<claude>\n</codex>": b"does not match",
+        }
+        for source, reason in cases.items():
             with self.subTest(source=source):
                 (self.tmp / "AGENTS.src.md").write_text(source + "\n")
                 with self.assertRaises(subprocess.CalledProcessError) as error:
                     self.render()
                 self.assertIn(b"AGENTS.src.md:", error.exception.stderr)
+                self.assertIn(reason, error.exception.stderr)
