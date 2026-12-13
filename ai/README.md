@@ -70,6 +70,16 @@ The template ships two examples, `hosts/my-laptop.md` and `hosts/my-server.md`. 
 
 To add a skill kept in this repo, add a directory under `skills/` and re-run `install.sh`. Then run `git pull && ./install.sh` on each other machine. `git pull` updates skills that are already linked, but only `install.sh` links a new one. To make a skill run only when you name it, set `disable-model-invocation: true` in its `SKILL.md` front matter for Claude, and add `agents/openai.yaml` with `policy.allow_implicit_invocation: false` for Codex. `skills/ship` and `skills/best-idea` have both. To remove a skill, delete the directory and re-run. The links go with it. Skills an agent installed for itself aren't touched.
 
+## How best-idea checks a checkout
+
+Only `--build` and `--ship` need [build.md](skills/best-idea/build.md). The first commits locally. The second also opens a PR. Merge requires a separate request.
+
+Before the judges start, `snapshot.sh <root> save` prints HEAD, a temporary file path and a digest on separate lines. Each `snapshot.sh <root> check "<file>" <digest>` reuses that baseline and prints only the differences or `unchanged`. Both results exit 0. A failed check exits nonzero. Stop if the file or digest is lost. Remove the file after the final check or on early exit.
+
+If save cannot use temporary storage outside the checkout, it prints the full snapshot. Omit the mode to compare manually. Snapshots detect local changes at the time of each check. They cannot detect pushes or identify the author. See [snapshot.sh](skills/best-idea/snapshot.sh) for other limits.
+
+Run `bash tests/snapshot.sh` from the repo root on Linux or macOS.
+
 ## Add an agent
 
 `agents.conf` lists the agents as `<dir>:<filename>`:
