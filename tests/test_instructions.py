@@ -76,11 +76,17 @@ class Renders(unittest.TestCase):
         for body in self.render():
             rules = body.split("## Pull requests", 1)[1]
             self.assertIn("Open a PR only on request. Merge only on request.", rules)
+            self.assertIn("Use the local review rules and fallback in step 3", rules)
+            self.assertIn("Retry a failed review once if it produced no verdict", rules)
+            self.assertIn("ask one fresh reviewer to check the disputed claims together", rules)
             self.assertIn("Check each verdict against the code or tests", rules)
             self.assertIn("Leave inconclusive disputes open", rules)
             self.assertIn("Never seek a second verdict on the same dispute", rules)
-            self.assertIn("first fix push that changes behaviour, even by one line", rules)
-            self.assertIn("Use the local review rules and fallback in step 3", rules)
+            self.assertIn("Once per PR, request a correctness review of the first fix push "
+                          "that changes behaviour, even by one line", rules)
+            self.assertIn("Include the exact commit range in the focus", rules)
+            self.assertIn("Await CI and any follow-up review before the final report", rules)
+            self.assertIn("Apply step 4 to new findings", rules)
 
     def test_agent_blocks(self):
         (self.tmp / "AGENTS.src.md").write_text(
