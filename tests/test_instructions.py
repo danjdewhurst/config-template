@@ -72,6 +72,16 @@ class Renders(unittest.TestCase):
                 suffix = f"\nConfig repo: `{self.tmp.parent}`\n" + note.read_text()
                 self.assertEqual(self.render(note.stem), [s + suffix for s in base])
 
+    def test_pr_follow_up(self):
+        for body in self.render():
+            rules = body.split("## Pull requests", 1)[1]
+            self.assertIn("Open a PR only on request. Merge only on request.", rules)
+            self.assertIn("Check each verdict against the code or tests", rules)
+            self.assertIn("Leave inconclusive disputes open", rules)
+            self.assertIn("Never seek a second verdict on the same dispute", rules)
+            self.assertIn("first fix push that changes behaviour, even by one line", rules)
+            self.assertIn("Use the local review rules and fallback in step 3", rules)
+
     def test_agent_blocks(self):
         (self.tmp / "AGENTS.src.md").write_text(
             "shared\n<claude>\nfirst\n</claude>\n<codex agents>\nsecond\n</codex agents>\n"
