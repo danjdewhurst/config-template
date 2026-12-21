@@ -72,6 +72,14 @@ class Renders(unittest.TestCase):
                 suffix = f"\nConfig repo: `{self.tmp.parent}`\n" + note.read_text()
                 self.assertEqual(self.render(note.stem), [s + suffix for s in base])
 
+    def test_cross_provider_review(self):
+        for body in self.render():
+            self.assertIn("Keep reviews local unless the user requests another provider", body)
+            self.assertIn("initial PR code review or standalone code review", body)
+            self.assertIn("GPT parents request Claude Opus 5.6 at medium effort", body)
+            self.assertIn("Claude parents request GPT 6.3 Astra at medium effort", body)
+            self.assertIn("No cloud or other provider unless requested", body)
+
     def test_pr_follow_up(self):
         for body in self.render():
             rules = body.split("## Pull requests", 1)[1]
