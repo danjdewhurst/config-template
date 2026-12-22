@@ -4,7 +4,9 @@
 
 ## Build
 
-Require Git. If HEAD moved, revalidate only the winner there or stop. Identify the push and PR target with `gh repo view "$(git remote get-url origin)" --json nameWithOwner,owner,isFork`. Resolve the default branch from origin/HEAD, then the target's defaultBranchRef.
+Apply the same approval and trust checks to both modes, including restored builds. Isolate untrusted repositories from host access and credentials before checkout, installs or tests. Stop if unavailable.
+
+Require Git. If HEAD moved, revalidate only the winner there or stop. Verify the intended repository, owner and fork status without exposing credentials. Resolve the default branch from origin/HEAD, then the target's defaultBranchRef.
 
 Stop for the user's decision before building if any condition below applies. Show the winner unless already seen. Always name the target repo for --ship approval.
 
@@ -15,17 +17,17 @@ Stop for the user's decision before building if any condition below applies. Sho
 - Uncommitted edits in named files.
 - Unknown default or nondefault branch. Ask “Build from HEAD on the current branch <branch>?” Stop if declined.
 
-Snapshot, then from root run `git worktree add -b <branch> .claude/worktrees/<name> HEAD`. If .claude/ or descendants appear untracked, add `.claude/worktrees/` to the file named by `git rev-parse --git-path info/exclude`. Work only in the new worktree (Claude EnterWorktree by path, otherwise absolute paths and workdir every command). Ask if blocked.
+Snapshot, then from root run `git worktree add -b <branch> .claude/worktrees/<name> <verified-sha>`. If .claude/ or descendants appear untracked, add `.claude/worktrees/` to the file named by `git rev-parse --git-path info/exclude`. Work only in the new worktree (Claude EnterWorktree by path, otherwise absolute paths and workdir every command). Ask if blocked.
 
-Follow conventions. Install locked dependencies. Run tests, lint and type checks before and after. Include tests/docs and fix regressions. Never run project install/link scripts like install.sh, change other machines or deploy. Decide routine details. Stop for destructive or hard-to-undo steps, missing credentials or costly unresolved choices. Verify `git branch --show-current`. Commit only your work. For --build skip to Finish without push or PR. For --ship proceed to Ship.
+Follow conventions. Install locked dependencies. Run relevant tests, lint and type checks. Include tests/docs and fix regressions. Never run project install/link scripts like install.sh, change other machines or deploy. Decide routine details. Stop for destructive or hard-to-undo steps, missing credentials or costly unresolved choices. Verify `git branch --show-current`. Commit only your work. For --build skip to Finish without push or PR. For --ship proceed to Ship.
 
 ## Ship existing
 
-From the original checkout verify the built tip equals your reported commit, `git diff --stat <base>..<branch>` contains only your changes and target ownership still passes. Stop on failure. Never repeat previous questions or rebuild. Snapshot. If the worktree vanished prune its stale registration and restore via `git worktree add <path> <branch>`. Enter as above. Verify branch or report mismatch and Finish.
+From the original checkout verify the built tip equals your reported commit, `git diff --stat <base>..<branch>` contains only your changes and target ownership still passes. Stop on failure. Never repeat previous questions or rebuild. Snapshot. If the worktree vanished, verify the missing path, available storage, branch, commit and unlocked state. Stop if another checkout uses the branch. Restore with `git worktree add <path> <branch>`, using a single --force only for a verified stale registration at that path. Enter as above. Verify branch or report mismatch and Finish.
 
 ## Ship
 
-Without a remote explain and Finish. Otherwise `git push -u origin <branch>`. Open one PR against the verified repo with that head. Follow the global “Pull requests” rules in this worktree. Honour the user's PR instructions. Merge only on request.
+Without a remote explain and Finish. Otherwise verify every push destination and the entire range against the remote base. Stop on unrelated inherited work. Push only the inspected commit with `git push --no-follow-tags --no-recurse-submodules origin <sha>:refs/heads/<branch>`. Open one PR against the verified repo with that head. Follow the global “Pull requests” rules in this worktree. Honour the user's PR instructions. Merge only on request.
 
 ## Finish
 

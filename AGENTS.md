@@ -17,5 +17,5 @@ See [network/tailscale.md](network/tailscale.md) for devices, DNS and routes. RE
 
 - Verify facts live. Compare notes with the read-only [refresh script](scripts/refresh.sh) output. Ask before **any** server change, even restarts, firewall edits or installs.
 - Never write secrets or .env files here. Check symlinks first. Installed links are live (shell/, git/, ghostty/, ssh/, clipboard/, ai/skills/). Rebuild instructions from source with ai/build.sh.
-- Pull before work. Commit corrections and new facts, then push. Use brief Markdown, fact tables and a last-updated footer.
+- Check the branch, upstream and local edits before a fast-forward update. Preserve local work. On change tasks commit only task edits to a task branch. For read-only requests report stale facts without edits or pushes. Use brief Markdown, fact tables and a last-updated footer.
 - After ai/ changes (AGENTS.src.md, hosts/, skills/) run `git pull && ai/build.sh` on other clones. Ask first on servers. For skill additions/removals use `git pull && ./install.sh` instead.

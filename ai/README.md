@@ -62,11 +62,10 @@ The template ships two examples, `hosts/my-laptop.md` and `hosts/my-server.md`. 
 | Skill | What it does |
 |---|---|
 | `infra` | Points agents at this repo's notes when a task touches your machines or network. Edit its `description` to list your machine names |
-| `best-idea` | Slash command only (`/best-idea`, or `$best-idea` in Codex): writes 10 ideas for the project, then three fresh judge subagents cut them to 5, then 3, then rank the last 3. Shows the winner and stops, unless you add `--build` (build and commit in a new worktree) or `--ship` (also a PR) |
-| `ship` | Slash command only (`/ship`, or `$ship` in Codex): apply recommendations, respect approval rules and open a PR. Merge only on request |
-| `blue-pencil` | An example external skill, from [danjdewhurst/blue-pencil](https://github.com/danjdewhurst/blue-pencil), listed in `skills.txt`. Edits, reviews and drafts prose so it reads clear, specific and human |
+| `best-idea` | Slash command only (`/best-idea`, or `$best-idea` in Codex): one independent judge compares all credible ideas. Shows the winner and stops, unless you add `--build` (build and commit in a new worktree) or `--ship` (also a PR) |
+| `ship` | Slash command only (`/ship`, or `$ship` in Codex): complete the agreed scope, respect approval rules and open a PR. Merge only on request |
 
-`install.sh` installs anything in `skills.txt` that's missing, with `bunx skills add -g`. The CLI keeps one copy in `~/.agents/skills`, which Codex reads directly, and links it into `~/.claude/skills`. If bun is missing, it installs it with the official installer from bun.sh. To update those skills, run `bunx skills update -g`. `install.sh` doesn't remove skills: to drop one, delete its line and run `bunx skills remove -g <skill> -y` on each machine.
+`install.sh` installs anything in `skills.txt` that's missing, with `bunx skills add -g`. The CLI keeps one copy in `~/.agents/skills`, which Codex reads directly, and links it into `~/.claude/skills`. The default list is empty. If you add a skill and bun is missing, it installs it with the official installer from bun.sh. To update those skills, run `bunx skills update -g`. `install.sh` doesn't remove skills: to drop one, delete its line and run `bunx skills remove -g <skill> -y` on each machine.
 
 To add a skill kept in this repo, add a directory under `skills/` and re-run `install.sh`. Then run `git pull && ./install.sh` on each other machine. `git pull` updates skills that are already linked, but only `install.sh` links a new one. To make a skill run only when you name it, set `disable-model-invocation: true` in its `SKILL.md` front matter for Claude, and add `agents/openai.yaml` with `policy.allow_implicit_invocation: false` for Codex. `skills/ship` and `skills/best-idea` have both. To remove a skill, delete the directory and re-run. The links go with it. Skills an agent installed for itself aren't touched.
 
@@ -74,7 +73,7 @@ To add a skill kept in this repo, add a directory under `skills/` and re-run `in
 
 New ideas use [selection.md](skills/best-idea/selection.md). Skip selection to implement a previous winner. Only `--build` and `--ship` need [build.md](skills/best-idea/build.md). The first commits locally. The second also opens a PR. Merge requires a separate request.
 
-Before the judges start, `snapshot.sh <root> save` prints HEAD, a temporary file path and a digest on separate lines. Each `snapshot.sh <root> check "<file>" <digest>` reuses that baseline and prints only the differences or `unchanged`. Both results exit 0. A failed check exits nonzero. Stop if the file or digest is lost. Remove the file after the final check or on early exit.
+Before the judge starts, `snapshot.sh <root> save` prints HEAD, a temporary file path and a digest on separate lines. Each `snapshot.sh <root> check "<file>" <digest>` reuses that baseline and prints only the differences or `unchanged`. Both results exit 0. A failed check exits nonzero. Stop if the file or digest is lost. Remove the file after the final check or on early exit.
 
 If save cannot use temporary storage outside the checkout, it prints the full snapshot. Omit the mode to compare manually. Snapshots detect local changes at the time of each check. They cannot detect pushes or identify the author. See [snapshot.sh](skills/best-idea/snapshot.sh) for other limits.
 

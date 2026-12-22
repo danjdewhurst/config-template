@@ -17,7 +17,7 @@ jobs:
           persist-credentials: false
       # shellcheck is preinstalled on the runner. Warnings and errors fail the
       # job; info-level notes, like unfollowed `source` paths, don't.
-      - run: shellcheck --version && shellcheck -S warning install.sh install.conf ai/build.sh scripts/refresh.sh shell/bashrc clipboard/xclip ai/skills/*/*.sh tests/*.sh && python3 -m py_compile ai/skills/*/*.py
+      - run: shellcheck --version && shellcheck -S warning install.sh install.conf ai/build.sh scripts/refresh.sh shell/bashrc clipboard/xclip ai/skills/*/*.sh tests/*.sh && python3 -m compileall -q ai/skills
       - run: bash tests/snapshot.sh && python3 -m unittest discover -s tests
 
   snapshot-macos:

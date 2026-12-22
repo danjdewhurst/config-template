@@ -104,7 +104,7 @@ In order, `install.sh`:
 3. Links the instructions into `~/.claude`, `~/.codex` and `~/.agents`, and each skill in `ai/skills/` into `~/.claude/skills` and `~/.agents/skills`.
 4. On macOS, clones [prezto](https://github.com/sorin-ionescu/prezto), installs what's missing from `macos/Brewfile`, and loads the clipboard image server.
 5. Installs the CLI tools agents lean on: `git`, `rg`, `fd`, `jq`, `gh`, `git-lfs`, `tmux`, `mise`, `ast-grep` and `yq`. Sets gh to use expiring tokens.
-6. Installs [bun](https://bun.sh), then the skills listed in `ai/skills.txt` with the [skills CLI](https://skills.sh).
+6. If `ai/skills.txt` lists external skills, installs [bun](https://bun.sh), then the skills listed in `ai/skills.txt` with the [skills CLI](https://skills.sh).
 7. Points Claude Code's Bash tool at bash 4+ and turns off its auto memory in `~/.claude/settings.json`. Every other key is left alone.
 
 ### What gets linked
