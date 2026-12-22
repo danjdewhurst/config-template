@@ -91,8 +91,11 @@ class Renders(unittest.TestCase):
     def test_review_boundaries(self):
         for body in self.render():
             review = body.split("## Code reviews")[1].split("## Pull requests")[0]
-            for pattern in ("local unless", "parent effort", "read-only", "credentials"):
+            for pattern in ("local unless", "parent effort"):
                 self.assertIn(pattern, review.lower())
+            brief = " ".join(line for line in review.splitlines() if line.startswith(">"))
+            for pattern in ("read-only", "credentials", "untrusted", "comments"):
+                self.assertIn(pattern, brief.lower())
 
     def test_pr_safeguards(self):
         for body in self.render():

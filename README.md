@@ -129,7 +129,7 @@ macOS is treated as your desktop and Linux as headless servers. Change `LINKS` i
 - **A map with rules.** `AGENTS.md` tells agents to check the live system before trusting the notes, to ask before changing a server, and to keep the notes current.
 - **Claude Code gets a real bash.** A minimal `bashrc` with Homebrew and mise on PATH, kept apart from your interactive zsh. [Why](shell/README.md)
 - **Paste screenshots over SSH.** Ctrl+V in Claude Code on a Linux box pastes the image on your Mac's clipboard. [How](clipboard/README.md)
-- **Safety nets.** Every push runs ShellCheck, Python skill compilation, snapshot and instruction tests, and a full-history [gitleaks](https://github.com/gitleaks/gitleaks) scan. PRs also run the tests on macOS. `.gitignore` excludes keys and `.env` files.
+- **Safety nets.** Every push runs ShellCheck, compilation of any Python skills, snapshot and instruction tests, and a full-history [gitleaks](https://github.com/gitleaks/gitleaks) scan. PRs also run the tests on macOS. `.gitignore` excludes keys and `.env` files.
 
 ## Day to day
 
