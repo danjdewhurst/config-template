@@ -487,6 +487,7 @@ find_bunx() {
 install_external_skills() {
   list="$REPO/ai/skills.txt"
   [ -f "$list" ] || return 0
+  grep -Eq '^[[:space:]]*[^#[:space:]]' "$list" || return 0
 
   # bun's own installer, into ~/.bun. SHELL=/bin/sh stops it appending to
   # ~/.zshrc or ~/.bashrc, which are linked from this repo and already put
@@ -784,7 +785,7 @@ fi
 
 # The template ships a placeholder git identity. Say so until it's replaced,
 # in git/gitconfig or in this machine's ~/.gitconfig.local.
-if [ "$(git config --global user.email 2>/dev/null || true)" = "you@users.noreply.github.com" ]; then
+if [ "$(git config --global --includes user.email 2>/dev/null || true)" = "you@users.noreply.github.com" ]; then
   echo
   echo "WARNING: git still uses the template's placeholder identity."
   echo "  Edit [user] in git/gitconfig, or run:"

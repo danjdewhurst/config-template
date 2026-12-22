@@ -38,7 +38,7 @@ expect_failure() {
 
 save_snapshot
 [[ "$(check_snapshot)" == unchanged ]]
-# Reuse the baseline for successive judges, including a retry.
+# Reuse the baseline for successive comparisons.
 [[ "$(check_snapshot)" == unchanged ]]
 [[ "$(TMPDIR="$checkout" sh "$script" "$checkout" save)" == *"$(snapshot)" ]]
 repo branch other
