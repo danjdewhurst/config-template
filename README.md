@@ -110,6 +110,17 @@ From the root of your private copy, run the installer. For HTTPS remotes, the li
 
 Start a new agent session. Ask which machine it’s on and which actions need approval. Check the answer against your host note. Instructions guide the agent. Enforce access limits with system permissions.
 
+### Optional Claude Code safeguards
+
+Set `CLAUDE_SAFEGUARDS=true` in [install.conf](install.conf) for all machines or in `~/.ai-config.local` for one machine. The local setting takes precedence. Run `./install.sh` again and check `/permissions` in Claude Code. The default is off. This setting leaves `CLAUDE_FLAGS` and your existing permission rules intact.
+
+The installer appends missing deny rules to `~/.claude/settings.json`. They apply across projects. Review [the exact patterns](install.sh) before enabling them.
+
+- Limit direct reads of common SSH key filenames (including matching public keys), GitHub CLI and Git credentials, `.env` and `.env.local`.
+- Block common forms of hard resets, forced cleans, clearing the stash and unconditional force pushes. Explicit `--force-with-lease` remains available.
+
+Patterns can miss indirect commands or custom paths and can match harmless commands. They do not isolate processes. To undo the change, set the option to `false` and remove only the rules you added from `permissions.deny`. The installer never removes existing rules.
+
 ## Keep everything in sync
 
 You can run the installer again after changing settings. Removing an external skill from `ai/skills.txt` also requires [manual removal](ai/README.md#skills) on each machine.

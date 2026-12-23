@@ -4,14 +4,15 @@ Fork the public template and work from a clean clone of your fork. Keep personal
 
 ## Test a change
 
-Run the relevant [CI checks](.github/workflows/check.yml) from the repo root with Bash, Python 3 and ShellCheck.
+Run [the shared checks](scripts/check.sh) from the repo root with Bash, Git, Python 3 and ShellCheck.
 
-```sh
-shellcheck -S warning install.sh install.conf ai/build.sh scripts/refresh.sh shell/bashrc clipboard/xclip ai/skills/*/*.sh tests/*.sh
-python3 -m compileall -q ai/skills
-bash tests/snapshot.sh
-python3 -m unittest discover -s tests
-```
+| Command | Checks |
+| --- | --- |
+| `scripts/check.sh --quick` | ShellCheck, Python syntax, skill metadata and instruction rendering |
+| `scripts/check.sh` | Static checks, Git snapshot tests and all Python unit tests |
+| `scripts/check.sh --integration` | Full checks plus Linux installer tests. Requires Linux, Bash 4+ and jq. |
+
+[Linux CI](.github/workflows/check.yml) runs the integration command. It runs the installer twice per case with temporary homes, synthetic settings and simulated optional tools. It checks backups, local overrides, Claude permissions and repeat runs without installing packages. Gitleaks scans history separately. Pull requests also run the snapshot and Python tests on macOS.
 
 - **Instructions** — Edit [the source](ai/AGENTS.src.md), run `./ai/build.sh` in the clean clone and inspect the output for each agent. Generated files stay out of Git.
 - **Installer** — Use a disposable VM. The script changes packages, user settings and links. Test a fresh install, an existing dotfile and a second run. Check that the original file survives.
