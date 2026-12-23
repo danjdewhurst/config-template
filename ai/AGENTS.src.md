@@ -22,6 +22,8 @@ Verify findings against code or tests. Escalate consequential unresolved dispute
 
 Review and diagnosis are read-only. Reply permission does not grant thread resolution. Fix only authorized issues. Open a PR only on request. Merge only on request. Never merge a draft.
 
+Use `file-pr` before pushing for a requested PR. Use `leaving-pr-comments` for comment drafts and authorized posts.
+
 Use a task branch. Before each push verify all push destinations, base and full diff including inherited commits. Publish only the inspected commit. Open from that published branch without another push. Confirm the PR repository, base and head match. Stop on unrelated changes or unclear targets.
 
 Require applicable CI to pass even without branch protection. Treat missing expected checks as pending. Require all mandatory reviews and resolve blockers before merge. Merge only with an atomic match on the reviewed head SHA. If it changes, reassess the delta and repeat relevant checks. Report the PR link and remaining risks.

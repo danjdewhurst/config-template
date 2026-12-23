@@ -63,6 +63,8 @@ The template ships two examples, `hosts/my-laptop.md` and `hosts/my-server.md`. 
 |---|---|
 | `infra` | Points agents at this repo's notes when a task touches your machines or network. Edit its `description` to list your machine names |
 | `best-idea` | Slash command only (`/best-idea`, or `$best-idea` in Codex): one independent judge compares all credible ideas. Shows the winner and stops, unless you add `--build` (build and commit in a new worktree) or `--ship` (also a PR) |
+| [file-pr](skills/file-pr/SKILL.md) | Check for existing PRs before pushing. Include verification and model attribution. Adapted from [tstack file-pr](https://github.com/t3dotgg/tstack/blob/main/skills/file-pr/SKILL.md). |
+| [leaving-pr-comments](skills/leaving-pr-comments/SKILL.md) | Attribute replies and verify delivery. Posting and resolving require separate permissions. Adapted from [tstack leaving-pr-comments](https://github.com/t3dotgg/tstack/blob/main/skills/leaving-pr-comments/SKILL.md). |
 | `ship` | Slash command only (`/ship`, or `$ship` in Codex): complete the agreed scope, respect approval rules and open a PR. Merge only on request |
 
 `install.sh` installs anything in `skills.txt` that's missing, with `bunx skills add -g`. The CLI keeps one copy in `~/.agents/skills`, which Codex reads directly, and links it into `~/.claude/skills`. The default list is empty. If you add a skill and bun is missing, it installs it with the official installer from bun.sh. To update those skills, run `bunx skills update -g`. `install.sh` doesn't remove skills: to drop one, delete its line and run `bunx skills remove -g <skill> -y` on each machine.
