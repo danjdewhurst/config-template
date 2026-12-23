@@ -96,11 +96,13 @@ You need Bash and Git. On macOS, install [Homebrew](https://brew.sh/). On Linux,
 | Ghostty and SSH on macOS | Config and theme under `~/.config/ghostty/`, plus `~/.ssh/config` |
 | `clipboard/xclip` on Linux | `~/.local/bin/xclip` |
 
+The installer updates `~/.claude/settings.json`. When it finds Bash 4+, it adds a `claude` alias to your Bash login file and, if present, your zsh startup file. For the linked zsh config it uses `~/.zshrc.local`. Set the alias flags with `CLAUDE_FLAGS` in [install.conf](install.conf).
+
 The installer enables expiring credentials for GitHub CLI. It can run downloaded shell scripts from `mise.run` for mise and `bun.sh` for Bun. Bun is needed for external skills in [ai/skills.txt](ai/skills.txt), which starts empty. Review those sources before enabling them.
 
 </details>
 
-From the root of your private copy, run the installer. Commit and push your customizations, then clone your private repo and repeat the install on each machine.
+From the root of your private copy, run the installer. For HTTPS remotes, the linked Git config uses GitHub CLI for credentials. Run `gh auth login` before pushing if needed. Commit and push your customizations, then clone your private repo and repeat the install on each machine.
 
 ```sh
 ./install.sh
@@ -110,11 +112,13 @@ Start a new agent session. Ask which machine it’s on and which actions need ap
 
 ## Keep everything in sync
 
+You can run the installer again after changing settings. Removing an external skill from `ai/skills.txt` also requires [manual removal](ai/README.md#skills) on each machine.
+
 | Change | How to apply it |
 | --- | --- |
 | Dotfile or existing linked skill | Commit and push. Pull on the other machines. Reload the affected app or shell. |
 | Instructions or host note | Run `./ai/build.sh` locally. After pushing, run `git pull --ff-only && ./ai/build.sh` on each other machine. |
-| Add or remove a local skill | Re-run `./install.sh`. After pushing, run `git pull --ff-only && ./install.sh` on each other machine. |
+| Local skill additions or removals, `ai/skills.txt`, `ai/agents.conf`, `install.conf`, Brewfile or clipboard service plist | Re-run `./install.sh`. After pushing, run `git pull --ff-only && ./install.sh` on each other machine. |
 | Machine-only setting | Use `~/.ai-config.local`, `~/.bashrc.local`, `~/.zshrc.local` or `~/.gitconfig.local`. |
 | Machine or network details | Compare the notes with the read-only output of `scripts/refresh.sh` on your Mac. |
 
