@@ -7,7 +7,7 @@ Follow the global “Pull requests” rules. For proposed text alone, draft loca
 
 Before pushing, verify the target repository, current remote base, push destinations and full diff including inherited commits. Stop on unrelated work or unclear targets. List all open PRs in the target repository for the exact head repository and branch across all bases. Check every page. Stop on a conflicting base or ambiguous match.
 
-Return the matching PR link if it covers the request. If commits are missing, update that branch only with permission to update the PR. Otherwise report the gap and stop. Push only the inspected commit. Before creating a PR, repeat the lookup with the same conflict and permission checks. Open from the published branch without another push.
+Return the matching PR link if it covers the request. If commits are missing, update that branch only with permission to update the PR. Otherwise report the gap and stop. If the remote branch already points to the inspected commit, skip the push and continue to filing. Otherwise push only the inspected commit. Before creating a PR, repeat the lookup with the same conflict and permission checks. Open from the published branch without another push.
 
 Follow the repository template and title conventions. Describe the problem and outcome. Support numbers with measurements. Include a Verification section with reproduction steps, checks, results and gaps. Include safe visual evidence for visible changes. If no permanent test was added, write `Tests kept: none` and explain how you verified the change.
 
