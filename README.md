@@ -1,180 +1,125 @@
+# ![config-template — One repo for your dotfiles and agent instructions](assets/banner.png)
+
 <div align="center">
 
-# config-template
-
-**A starter kit for one private repo that sets up all your machines<br>and teaches your AI agents how they fit together.**
-
-Dotfiles · agent instructions and skills · infrastructure notes · one install script
+[**Use this template ↗**](https://github.com/danjdewhurst/config-template/generate) · [Try it](#try-it-without-installing) · [Set up](#set-up-your-machines) · [Agent guide](ai/README.md)
 
 [![Check](https://github.com/danjdewhurst/config-template/actions/workflows/check.yml/badge.svg)](https://github.com/danjdewhurst/config-template/actions/workflows/check.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![macOS and Linux](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-lightgrey)
-![Claude Code and Codex](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex-8A63D2)
-
-[**Use this template**](https://github.com/danjdewhurst/config-template/generate) · [Quick start](#quick-start) · [Make it yours](#make-it-yours) · [How it works](#how-it-works)
+[![MIT license](https://img.shields.io/badge/license-MIT-196b61)](LICENSE)
 
 </div>
 
----
+**Keep your shell familiar and give Claude Code and Codex the right instructions for each machine.** Use one private Git repo for your macOS desktop and Linux servers.
 
-Most dotfiles repos stop at your shell. This one also gives your AI coding agents a map: what machines you have, how to reach them, what they may touch, and how you like to work. Write it down once, and every agent on every machine reads the same thing.
+Say you SSH from your Mac into a headless Linux box. You want the same Git identity and tmux shortcuts, but your agent needs to know that the browser is on your Mac. Write that detail in the server’s [host note](ai/hosts/my-server.md). Both agents get it on the server. Your laptop keeps its own instructions.
 
-<table>
-<tr>
-<td width="33%" valign="top">
+| Write it once | What changes |
+| --- | --- |
+| [Dotfiles](shell/README.md) | Edit a linked file like `~/.tmux.conf` and review the change with `git diff`. |
+| [Agent instructions](ai/AGENTS.src.md) | Share working rules across agents. Use `<claude>` or `<codex>` blocks for exceptions. |
+| [Skills](ai/skills/) | Reuse workflows for [PR reviews](ai/skills/pr/SKILL.md), [triage](ai/skills/triage/SKILL.md) and [performance checks](ai/skills/performance/SKILL.md). |
+| [Machine map](AGENTS.md) | Give agents a place to look up SSH aliases, network routes and which changes need approval. |
 
-### 🗂️ Dotfiles
-bash, zsh (prezto), tmux, git, Ghostty and SSH config, linked into `$HOME`. Edit `~/.zshrc` and you edit the repo.
+## Try it without installing
 
-</td>
-<td width="33%" valign="top">
+With Git and Bash, preview the instructions in a fresh clone. This builds files under `ai/build/` without linking dotfiles or installing packages.
 
-### 🤖 Agent config
-One `AGENTS.src.md` rendered for Claude Code, Codex and `~/.agents`, with per-agent blocks, per-machine notes and shared skills.
-
-</td>
-<td width="33%" valign="top">
-
-### 🗺️ Infra notes
-`AGENTS.md` plus a file per machine and network, in a format agents read well, with rules they follow before touching a server.
-
-</td>
-</tr>
-</table>
-
-## Quick start
-
-1. Click [**Use this template**](https://github.com/danjdewhurst/config-template/generate) and create your copy. **Make it private.** It will hold your hostnames, IPs and network layout.
-2. Clone it and run the installer:
-
-   ```sh
-   git clone git@github.com:<you>/config.git ~/Projects/config
-   ~/Projects/config/install.sh
-   ```
-
-3. Work through [Make it yours](#make-it-yours), commit, and push. On each other machine, clone and run `install.sh` too.
-
-You need bash, git, and a package manager: [Homebrew](https://brew.sh) on macOS, or apt, dnf or pacman on Linux. Linux also needs `sudo` and `curl`.
-
-> [!TIP]
-> `install.sh` is safe to re-run. When everything is in place, it changes nothing. Anything it would replace is moved to `<name>.bak` first.
-
-## Make it yours
-
-The template is full of examples. Replace them with your own:
-
-- [ ] **`git/gitconfig`**: your name and email. The installer warns until you do.
-- [ ] **`install.conf`**: flags for the `claude` alias, an optional NextDNS profile, the clipboard server.
-- [ ] **`ai/AGENTS.src.md`**: how you want agents to reply and work. Start from the examples, then cut.
-- [ ] **`ai/hosts/`**: rename `my-laptop.md` and `my-server.md` to your hostnames (`hostname -s`).
-- [ ] **`AGENTS.md`**: your machines, how to reach them, and the rules for agents.
-- [ ] **`machines/`, `network/`**: one note per machine, and your network. Fill them from the real thing.
-- [ ] **`ai/skills/infra/SKILL.md`**: list your machine and domain names in its description.
-- [ ] **`ssh/config`**, **`macos/Brewfile`**: your hosts and your packages.
-- [ ] **`scripts/refresh.sh`**: set `HOSTS` and `DOMAINS`.
-
-Then run `install.sh` again, and ask your agent "what machines do I have?" to check it found the map.
-
-## How it works
-
-```mermaid
-flowchart LR
-  subgraph repo["~/Projects/config"]
-    src["ai/AGENTS.src.md"]
-    host["ai/hosts/&lt;hostname&gt;.md"]
-    skills["ai/skills/"]
-    dots["shell/ · git/ · ghostty/ · ssh/"]
-    notes["AGENTS.md · machines/ · network/"]
-  end
-  build(["ai/build.sh"])
-  src --> build
-  host --> build
-  build --> claude["~/.claude/CLAUDE.md"]
-  build --> codex["~/.codex/AGENTS.md"]
-  build --> agents["~/.agents/AGENTS.md"]
-  skills --> sk["~/.claude/skills<br>~/.agents/skills"]
-  dots --> home["~/.zshrc, ~/.bashrc,<br>~/.gitconfig, …"]
-  notes -. "read on demand<br>by the infra skill" .-> claude
+```sh
+git clone https://github.com/danjdewhurst/config-template.git
+cd config-template
+./ai/build.sh
+head -20 ai/build/codex/AGENTS.md
 ```
 
-In order, `install.sh`:
+Add this example to [`ai/AGENTS.src.md`](ai/AGENTS.src.md) in the clone.
 
-1. Renders the agent instructions in `ai/`, once per agent, with this machine's host note at the end.
-2. Links the config files below into `$HOME`.
-3. Links the instructions into `~/.claude`, `~/.codex` and `~/.agents`, and each skill in `ai/skills/` into `~/.claude/skills` and `~/.agents/skills`.
-4. On macOS, clones [prezto](https://github.com/sorin-ionescu/prezto), installs what's missing from `macos/Brewfile`, and loads the clipboard image server.
-5. Installs the CLI tools agents lean on: `git`, `rg`, `fd`, `jq`, `gh`, `git-lfs`, `tmux`, `mise`, `ast-grep` and `yq`. Sets gh to use expiring tokens.
-6. If `ai/skills.txt` lists external skills, installs [bun](https://bun.sh), then the skills listed in `ai/skills.txt` with the [skills CLI](https://skills.sh).
-7. Points Claude Code's Bash tool at bash 4+ and turns off its auto memory in `~/.claude/settings.json`. Every other key is left alone.
+```markdown
+Ask before restarting a service.
 
-### What gets linked
-
-| Repo file | Linked to | Where |
-|---|---|---|
-| `shell/bashrc` | `~/.bashrc` | Everywhere |
-| `shell/tmux.conf` | `~/.tmux.conf` | Everywhere |
-| `git/gitconfig` | `~/.gitconfig` | Everywhere |
-| `git/ignore` | `~/.config/git/ignore` | Everywhere |
-| `shell/zsh/*` | `~/.zshrc`, `~/.zshenv`, `~/.zprofile`, `~/.zpreztorc` | macOS |
-| `ghostty/` | `~/.config/ghostty/` | macOS |
-| `ssh/config` | `~/.ssh/config` | macOS |
-| `clipboard/xclip` | `~/.local/bin/xclip` | Linux |
-
-macOS is treated as your desktop and Linux as headless servers. Change `LINKS` in `install.sh` if that's not you.
-
-## Highlights
-
-- **One source, many agents.** Write instructions once. Wrap a block in `<claude>` or `<codex>` to send it to one agent only. A typo in a tag fails the build instead of silently dropping text. [More](ai/README.md)
-- **Per-machine context.** `ai/hosts/<hostname>.md` tells the agent where it is: "this box is headless, don't give me `localhost` links, use Tailscale Serve".
-- **A map with rules.** `AGENTS.md` tells agents to check the live system before trusting the notes, to ask before changing a server, and to keep the notes current.
-- **Claude Code gets a real bash.** A minimal `bashrc` with Homebrew and mise on PATH, kept apart from your interactive zsh. [Why](shell/README.md)
-- **Paste screenshots over SSH.** Ctrl+V in Claude Code on a Linux box pastes the image on your Mac's clipboard. [How](clipboard/README.md)
-- **Safety nets.** Every push runs ShellCheck, compilation of any Python skills, snapshot and instruction tests, and a full-history [gitleaks](https://github.com/gitleaks/gitleaks) scan. PRs also run the tests on macOS. `.gitignore` excludes keys and `.env` files.
-
-## Day to day
-
-| To | Do this |
-|---|---|
-| Change a dotfile | Edit it in place (it's a link), then commit and push |
-| Change the agent instructions | Edit `ai/AGENTS.src.md`, then run `ai/build.sh` |
-| Add a skill | Add a folder to `ai/skills/`, or a line to `ai/skills.txt`, then re-run `install.sh` |
-| Update installed skills | `bunx skills update -g` |
-| Sync another machine | `git pull && ./install.sh` |
-| Override a setting on one machine | `~/.ai-config.local`, `~/.bashrc.local`, `~/.zshrc.local`, `~/.gitconfig.local` |
-| Check the notes against reality | `scripts/refresh.sh` |
-
-## Layout
-
-```text
-.
-├── AGENTS.md            the map agents read first
-├── install.sh           sets up a machine, safe to re-run
-├── install.conf         your choices for install.sh
-├── ai/                  agent instructions, host notes, skills, build.sh
-├── machines/            one note per machine
-├── network/             Tailscale, DNS
-├── shell/               bashrc, tmux.conf, zsh/
-├── git/                 gitconfig, global ignore
-├── ghostty/             terminal config and theme
-├── ssh/                 desktop SSH config
-├── macos/               Brewfile
-├── clipboard/           image paste over SSH
-├── scripts/refresh.sh   read-only snapshot of the live setup
-└── .github/workflows/   shellcheck + gitleaks
+<codex>
+Run the snapshot tests with Bash.
+</codex>
 ```
 
-## Good to know
+Run `./ai/build.sh` again. Both agents get the restart rule. Only Codex gets the test instruction. The command below prints that difference. An exit status of 1 means the files differ.
 
-- **Keep your copy private, and keep secrets out of it anyway.** Hostnames and IPs are fine in a private repo. Passwords, keys and tokens are not.
-- `~/.bashrc` is replaced, not merged. On Ubuntu that drops the distro's default prompt and history settings. The original is kept as `~/.bashrc.bak`.
-- Homebrew skips packages from taps you haven't trusted. Mark third-party entries in the Brewfile with `trusted: true`.
-- On Linux, `ast-grep` and `yq` come from mise, since distro package managers don't carry them. Debian calls `fd` `fdfind`, so the script adds an `fd` link in `~/.local/bin`.
-- Some installs pipe a remote script into a shell: mise (without Homebrew) from `mise.run`, and bun from `bun.sh`.
+```sh
+diff -u ai/build/claude/CLAUDE.md ai/build/codex/AGENTS.md
+```
 
-## Credits
+The build rejects unknown, nested or unclosed agent tags. See the [agent guide](ai/README.md) for more targets and local overrides.
 
-The zsh runcoms are based on [prezto](https://github.com/sorin-ionescu/prezto) by Sorin Ionescu. The Ghostty theme is [Catppuccin Frappé](https://github.com/catppuccin/ghostty).
+## Set up your machines
 
-## License
+### 1. Create your private copy
 
-[MIT](LICENSE) © 2026 Dan Dewhurst
+[Use this template](https://github.com/danjdewhurst/config-template/generate), name the repo `config` and choose **Private**. Keep keys, tokens and passwords out of Git. Clone your copy with an authenticated GitHub CLI or use the clone URL from GitHub.
+
+```sh
+gh repo clone config ~/Projects/config
+cd ~/Projects/config
+```
+
+### 2. Replace the examples
+
+- **Identity and packages** — Set your name and email in [git/gitconfig](git/gitconfig). Review [install.conf](install.conf), the [Brewfile](macos/Brewfile) and [SSH config](ssh/config).
+- **Working rules** — Adapt [ai/AGENTS.src.md](ai/AGENTS.src.md). Name each [host note](ai/hosts/) after the lowercase output of `hostname -s`, with a `.md` extension.
+- **Infrastructure** — Update [AGENTS.md](AGENTS.md), [machines/](machines/), [network/](network/) and the [infra skill](ai/skills/infra/SKILL.md). Set `HOSTS` and `DOMAINS` in [scripts/refresh.sh](scripts/refresh.sh) before using it.
+
+**Working with an agent?** Open your private copy and give it this first task.
+
+> Read AGENTS.md, install.conf and install.sh. List the example values I need to replace. Explain which files and settings would change on this machine. Flag anything you can’t verify. Do not edit files, install packages or connect to other hosts.
+
+### 3. Review the installer and run it
+
+You need Bash and Git. On macOS, install [Homebrew](https://brew.sh/). On Linux, have `curl`, `sudo` and one of `apt`, `dnf` or `pacman` available.
+
+> [!IMPORTANT]
+> [install.sh](install.sh) replaces existing dotfiles, including `~/.bashrc` and the Mac’s `~/.ssh/config`, with symlinks. It moves conflicting files to `.bak` paths first. Review the SSH aliases and keep the clone in place. Edits to linked files are live.
+
+| Where | What the installer does |
+| --- | --- |
+| Both | Links Bash, tmux and Git config. Installs CLI tools. Links agent instructions and skills. Configures Claude Code to use Bash 4+ and disables auto memory. |
+| macOS desktop | Sets up zsh with Prezto, Ghostty, SSH and Brewfile packages. Loads the [clipboard image service](clipboard/README.md) for pasting screenshots over SSH. Set `CLIPBOARD_LABEL=""` to skip the service. |
+| Linux server | Keeps the machine’s SSH config. Links the `xclip` helper. Uses mise for `ast-grep` and `yq`. NextDNS is opt-in. |
+
+<details>
+<summary>Installed paths and external downloads</summary>
+
+| Source | Destination |
+| --- | --- |
+| `shell/bashrc`, `shell/tmux.conf` | `~/.bashrc`, `~/.tmux.conf` |
+| `git/gitconfig`, `git/ignore` | `~/.gitconfig`, `~/.config/git/ignore` |
+| `ai/build/` | `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.agents/AGENTS.md` |
+| `ai/skills/*/` | Individual links in `~/.claude/skills/` and `~/.agents/skills/` |
+| `shell/zsh/*` on macOS | `~/.zshrc`, `~/.zshenv`, `~/.zprofile`, `~/.zpreztorc` |
+| Ghostty and SSH on macOS | Config and theme under `~/.config/ghostty/`, plus `~/.ssh/config` |
+| `clipboard/xclip` on Linux | `~/.local/bin/xclip` |
+
+The installer enables expiring credentials for GitHub CLI. It can run downloaded shell scripts from `mise.run` for mise and `bun.sh` for Bun. Bun is needed for external skills in [ai/skills.txt](ai/skills.txt), which starts empty. Review those sources before enabling them.
+
+</details>
+
+From the root of your private copy, run the installer. Commit and push your customizations, then clone your private repo and repeat the install on each machine.
+
+```sh
+./install.sh
+```
+
+Start a new agent session. Ask which machine it’s on and which actions need approval. Check the answer against your host note. Instructions guide the agent. Enforce access limits with system permissions.
+
+## Keep everything in sync
+
+| Change | How to apply it |
+| --- | --- |
+| Dotfile or existing linked skill | Commit and push. Pull on the other machines. Reload the affected app or shell. |
+| Instructions or host note | Run `./ai/build.sh` locally. After pushing, run `git pull --ff-only && ./ai/build.sh` on each other machine. |
+| Add or remove a local skill | Re-run `./install.sh`. After pushing, run `git pull --ff-only && ./install.sh` on each other machine. |
+| Machine-only setting | Use `~/.ai-config.local`, `~/.bashrc.local`, `~/.zshrc.local` or `~/.gitconfig.local`. |
+| Machine or network details | Compare the notes with the read-only output of `scripts/refresh.sh` on your Mac. |
+
+## Contributing
+
+Found a setup step that surprised you? [Open an issue](https://github.com/danjdewhurst/config-template/issues/new) with your OS, expected result and a redacted example. See [Contributing](CONTRIBUTING.md) for local checks and test guidance.
+
+[MIT](LICENSE) © 2026 Dan Dewhurst · Zsh runcoms based on [Prezto](https://github.com/sorin-ionescu/prezto) by Sorin Ionescu · Ghostty theme by [Catppuccin](https://github.com/catppuccin/ghostty)

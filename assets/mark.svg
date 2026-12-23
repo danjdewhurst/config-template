@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<title>config-template</title>
+<g transform="translate(256 242) scale(1.38)">
+<g transform="translate(0 64)" stroke="#0a211f" stroke-width="4">
+<path fill="#685ea9" d="M-167 0v19 Q-167 24 -158 29 L-16 100 Q0 108 16 100 L158 29 Q167 24 167 19V0Z"/>
+<path fill="#ae9cff" d="M-158 -9 L-16 -80 Q0 -88 16 -80 L158 -9 Q176 0 158 9 L16 80 Q0 88 -16 80 L-158 9 Q-176 0 -158 -9Z"/>
+<path stroke="#efffe3" stroke-width="3" d="M104 45l27 -13m7 -3 8 -4"/>
+</g>
+<g transform="translate(0 0)" stroke="#0a211f" stroke-width="4">
+<path fill="#198778" d="M-167 0v19 Q-167 24 -158 29 L-16 100 Q0 108 16 100 L158 29 Q167 24 167 19V0Z"/>
+<path fill="#53dfd2" d="M-158 -9 L-16 -80 Q0 -88 16 -80 L158 -9 Q176 0 158 9 L16 80 Q0 88 -16 80 L-158 9 Q-176 0 -158 -9Z"/>
+<path stroke="#efffe3" stroke-width="3" d="M104 45l27 -13m7 -3 8 -4"/>
+</g>
+<g transform="translate(0 -64)" stroke="#0a211f" stroke-width="4">
+<path fill="#66ae50" d="M-167 0v19 Q-167 24 -158 29 L-16 100 Q0 108 16 100 L158 29 Q167 24 167 19V0Z"/>
+<path fill="#bcff76" d="M-158 -9 L-16 -80 Q0 -88 16 -80 L158 -9 Q176 0 158 9 L16 80 Q0 88 -16 80 L-158 9 Q-176 0 -158 -9Z"/>
+<path stroke="#efffe3" stroke-width="3" d="M104 45l27 -13m7 -3 8 -4"/>
+</g>
+<path transform="matrix(1 .5 -1 .5 0 -65)" fill="none" stroke="#0a211f" stroke-width="15" d="M-56 -30L-23 0 -56 32M-5 31H56"/>
+</g>
+</svg>
