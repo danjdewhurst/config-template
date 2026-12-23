@@ -50,6 +50,8 @@ install_external_skills
             links = re.findall(r"\]\(\s*([^\s)#]+)", body)
             if doc == AI / "skills/best-idea/SKILL.md":
                 self.assertTrue({"selection.md", "build.md"}.issubset(links))
+            if doc in (AI / "skills/ship/SKILL.md", AI / "skills/best-idea/build.md"):
+                self.assertIn("../file-pr/SKILL.md", links)
             for target in links:
                 if not re.match(r"(?:[a-zA-Z][a-zA-Z0-9+.-]*:|//)", target):
                     self.assertTrue((doc.parent / target).exists(), f"{doc}: {target}")
@@ -101,7 +103,8 @@ class Renders(unittest.TestCase):
         for body in self.render():
             rules = body.split("## Pull requests")[1].lower()
             for pattern in ("merge only on request", "atomic match", "ci to pass",
-                            "pending", "inspected commit", "read-only"):
+                            "pending", "inspected commit", "read-only",
+                            "file-pr", "leaving-pr-comments", "reply permission does not grant thread resolution"):
                 self.assertIn(pattern, rules)
 
     def test_agent_blocks(self):
