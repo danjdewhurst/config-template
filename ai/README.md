@@ -65,17 +65,22 @@ The template ships two examples, `hosts/my-laptop.md` and `hosts/my-server.md`. 
 | `best-idea` | Slash command only (`/best-idea`, or `$best-idea` in Codex): one independent judge compares all credible ideas. Shows the winner and stops, unless you add `--build` (build and commit in a new worktree) or `--ship` (also a PR) |
 | [file-pr](skills/file-pr/SKILL.md) | Check for existing PRs before pushing. Include verification and model attribution. Adapted from [tstack file-pr](https://github.com/t3dotgg/tstack/blob/main/skills/file-pr/SKILL.md). |
 | [leaving-pr-comments](skills/leaving-pr-comments/SKILL.md) | Attribute replies and verify delivery. Posting and resolving require separate permissions. Adapted from [tstack leaving-pr-comments](https://github.com/t3dotgg/tstack/blob/main/skills/leaving-pr-comments/SKILL.md). |
+| [performance](skills/performance/SKILL.md) | Reproduce bottlenecks and compare performance under matching conditions. Changes need a fix request. |
+| [pr](skills/pr/SKILL.md) | Scope reviews, fixes, publication and merges separately. Check CI and the reviewed commit before merging. |
+| [catch-up](skills/catch-up/SKILL.md) | Assess the current task. Use `--update` to rebase and update an open PR or `--drop` to close obsolete work owned by the thread. |
+| [council](skills/council/SKILL.md) | Request independent opinions from available agents. Other providers require opt-in. |
+| [triage](skills/triage/SKILL.md) | Find decisions and unfinished work across accessible threads without changing them. |
 | `ship` | Slash command only (`/ship`, or `$ship` in Codex): complete the agreed scope, respect approval rules and open a PR. Merge only on request |
 
 `install.sh` installs anything in `skills.txt` that's missing, with `bunx skills add -g`. The CLI keeps one copy in `~/.agents/skills`, which Codex reads directly, and links it into `~/.claude/skills`. The default list is empty. If you add a skill and bun is missing, it installs it with the official installer from bun.sh. To update those skills, run `bunx skills update -g`. `install.sh` doesn't remove skills: to drop one, delete its line and run `bunx skills remove -g <skill> -y` on each machine.
 
 To add a skill kept in this repo, add a directory under `skills/` and re-run `install.sh`. Then run `git pull && ./install.sh` on each other machine. `git pull` updates skills that are already linked, but only `install.sh` links a new one. To make a skill run only when you name it, set `disable-model-invocation: true` in its `SKILL.md` front matter for Claude, and add `agents/openai.yaml` with `policy.allow_implicit_invocation: false` for Codex. `skills/ship` and `skills/best-idea` have both. To remove a skill, delete the directory and re-run. The links go with it. Skills an agent installed for itself aren't touched.
 
-## How best-idea checks a checkout
+## How best-idea, PR reviews and councils check a checkout
 
 New ideas use [selection.md](skills/best-idea/selection.md). Skip selection to implement a previous winner. Only `--build` and `--ship` need [build.md](skills/best-idea/build.md). The first commits locally. The second also opens a PR. Merge requires a separate request.
 
-Before the judge starts, `snapshot.sh <root> save` prints HEAD, a temporary file path and a digest on separate lines. Each `snapshot.sh <root> check "<file>" <digest>` reuses that baseline and prints only the differences or `unchanged`. Both results exit 0. A failed check exits nonzero. Stop if the file or digest is lost. Remove the file after the final check or on early exit.
+Before agents inspect a shared checkout, `snapshot.sh <root> save` prints HEAD, a temporary file path and a digest on separate lines. Each `snapshot.sh <root> check "<file>" <digest>` reuses that baseline and prints only the differences or `unchanged`. Both results exit 0. A failed check exits nonzero. Stop if the file or digest is lost. Remove the file after the final check or on early exit.
 
 If save cannot use temporary storage outside the checkout, it prints the full snapshot. Omit the mode to compare manually. Snapshots detect local changes at the time of each check. They cannot detect pushes or identify the author. See [snapshot.sh](skills/best-idea/snapshot.sh) for other limits.
 

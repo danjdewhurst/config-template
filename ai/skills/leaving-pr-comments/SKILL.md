@@ -3,7 +3,7 @@ name: leaving-pr-comments
 description: Format GitHub PR comments, inline feedback, bot and reviewer replies, and explanations before resolving feedback. Use for drafts and authorised posts.
 ---
 
-Follow the global “Pull requests” rules. This skill grants no authority to post, submit reviews, dismiss feedback or resolve threads. Keep drafts local. Read-only reviews stay read-only.
+Check the [PR scope](../pr/SKILL.md) and [feedback rules](../pr/findings.md). This skill grants no authority to post, submit reviews, dismiss feedback or resolve threads. Keep drafts local. Read-only reviews stay read-only.
 
 Start agent-written comments with this Markdown. Keep the blank line and put the answer outside the note.
 

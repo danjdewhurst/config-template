@@ -3,7 +3,7 @@ name: file-pr
 description: Prepare GitHub pull request text or file a PR on request. Use before pushing for ship and best-idea --ship.
 ---
 
-Follow the global “Pull requests” rules. For proposed text alone, draft locally and stop before any push or publication. An explicit request to open a draft PR publishes it on GitHub. Otherwise open requested PRs ready for review. Filing grants no permission to merge, promote a draft or post comments.
+Follow the [PR scope](../pr/SKILL.md) and [publication safeguards](../pr/publish.md). For proposed text alone, draft locally and stop before any push or publication. An explicit request to open a draft PR publishes it on GitHub. Otherwise open requested PRs ready for review. Filing grants no permission to merge, promote a draft or post comments.
 
 Before pushing, verify the target repository, current remote base, push destinations and full diff including inherited commits. Stop on unrelated work or unclear targets. List all open PRs in the target repository for the exact head repository and branch across all bases. Check every page. Stop on a conflicting base or ambiguous match.
 

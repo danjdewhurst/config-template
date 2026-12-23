@@ -41,6 +41,33 @@ install_external_skills
                     policy = (skill.parent / "agents/openai.yaml").read_text()
                     self.assertRegex(policy, r"(?m)^policy:\s*\n +allow_implicit_invocation: false$")
 
+    def test_workflow_routes(self):
+        routes = {
+            "ship/SKILL.md": ("../pr/SKILL.md", "../file-pr/SKILL.md"),
+            "best-idea/build.md": ("../pr/SKILL.md", "../file-pr/SKILL.md"),
+            "catch-up/SKILL.md": ("assess.md", "../pr/publish.md"),
+            "triage/SKILL.md": ("../catch-up/assess.md",),
+            "performance/SKILL.md": ("../pr/SKILL.md",),
+            "council/SKILL.md": ("launch.md", "../pr/snapshot.md"),
+            "pr/snapshot.md": ("../best-idea/snapshot.sh",),
+            "pr/SKILL.md": ("review.md", "publish.md", "findings.md",
+                            "../file-pr/SKILL.md", "../leaving-pr-comments/SKILL.md"),
+        }
+        for source, targets in routes.items():
+            body = (AI / "skills" / source).read_text()
+            for target in targets:
+                self.assertIn(f"]({target})", body, source)
+
+    def test_read_only_defaults(self):
+        for name in ("catch-up", "triage", "council"):
+            body = (AI / "skills" / name / "SKILL.md").read_text().split("---\n", 2)[2]
+            self.assertIn("read-only", body.lower().split("\n\n", 1)[0], name)
+        catch_up = (AI / "skills/catch-up/SKILL.md").read_text()
+        for flag in ("--update", "--drop"):
+            self.assertIn(f"`$catch-up {flag}`", catch_up)
+        self.assertIn("direct command", catch_up)
+        self.assertIn("explicit lease", catch_up)
+
     def test_relative_links(self):
         docs = [ROOT / "AGENTS.md", ROOT / "README.md", AI / "README.md", AI / "AGENTS.src.md"]
         docs.extend((AI / "skills").glob("*/*.md"))
@@ -50,8 +77,6 @@ install_external_skills
             links = re.findall(r"\]\(\s*([^\s)#]+)", body)
             if doc == AI / "skills/best-idea/SKILL.md":
                 self.assertTrue({"selection.md", "build.md"}.issubset(links))
-            if doc in (AI / "skills/ship/SKILL.md", AI / "skills/best-idea/build.md"):
-                self.assertIn("../file-pr/SKILL.md", links)
             for target in links:
                 if not re.match(r"(?:[a-zA-Z][a-zA-Z0-9+.-]*:|//)", target):
                     self.assertTrue((doc.parent / target).exists(), f"{doc}: {target}")

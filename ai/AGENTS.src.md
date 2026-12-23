@@ -22,7 +22,7 @@ Verify findings against code or tests. Escalate consequential unresolved dispute
 
 Review and diagnosis are read-only. Reply permission does not grant thread resolution. Fix only authorized issues. Open a PR only on request. Merge only on request. Never merge a draft.
 
-Use `file-pr` before pushing for a requested PR. Use `leaving-pr-comments` for comment drafts and authorized posts.
+Use `pr` for PR work and its review guide for standalone code reviews. Use `file-pr` before pushing for a requested PR. Use `leaving-pr-comments` for comment drafts and authorized posts.
 
 Use a task branch. Before each push verify all push destinations, base and full diff including inherited commits. Publish only the inspected commit. Open from that published branch without another push. Confirm the PR repository, base and head match. Stop on unrelated changes or unclear targets.
 
