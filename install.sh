@@ -7,6 +7,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # on this machine (never committed), which wins. See install.conf.
 NEXTDNS_ID=""
 CLAUDE_FLAGS=""
+CLAUDE_SAFEGUARDS=false
 CLIPBOARD_LABEL="local.clipboard-image"
 if [ -f "$REPO/install.conf" ]; then
   # shellcheck source=install.conf
@@ -731,6 +732,37 @@ fi
 merge_setting "autoMemoryEnabled=false" \
   '.autoMemoryEnabled == false' \
   '.autoMemoryEnabled = false'
+
+if [ "$CLAUDE_SAFEGUARDS" = true ]; then
+  # Deny direct reads and common destructive Git commands in Claude Code.
+  # Match --force at an argument boundary so --force-with-lease still works.
+  # Append only missing entries, preserving local rules and their order.
+  merge_setting "Claude permission safeguards" \
+    '($rules - (.permissions.deny // [])) == []' \
+    '.permissions.deny |= (. // [] | . + ($rules - .))' \
+    --argjson rules '[
+      "Read(~/.ssh/id_*)",
+      "Read(~/.ssh/*.pem)",
+      "Read(~/.config/gh/hosts.yml)",
+      "Read(~/.git-credentials)",
+      "Read(.env)",
+      "Read(.env.local)",
+      "Bash(git reset *--hard*)",
+      "Bash(git clean -*f*)",
+      "Bash(git stash clear *)",
+      "Bash(git push --force *)",
+      "Bash(git push * --force)",
+      "Bash(git push * --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push * -f)",
+      "Bash(git push * -f *)",
+      "Bash(git push * +*)",
+      "Bash(git push +*)",
+      "Bash(git push --mirror *)",
+      "Bash(git push * --mirror)",
+      "Bash(git push * --mirror *)"
+    ]'
+fi
 
 if [ -z "${BASH_PATH:-}" ]; then
   echo "WARNING: no bash 4+ found. Claude Code will keep using your login shell."
