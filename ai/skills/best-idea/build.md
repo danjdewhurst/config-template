@@ -27,7 +27,7 @@ From the original checkout verify the built tip equals your reported commit, `gi
 
 ## Ship
 
-Without a remote explain and Finish. Otherwise verify every push destination and the entire range against the remote base. Stop on unrelated inherited work. Run the pre-push checks in [file-pr](../file-pr/SKILL.md). If file-pr finds a covering PR or blocks publication, go to Finish. If the remote branch already points to the inspected commit, skip only the push and continue to PR lookup. Otherwise push only the inspected commit with `git push --no-follow-tags --no-recurse-submodules origin <sha>:refs/heads/<branch>`. Use file-pr to recheck for an existing PR and file only if needed. Follow the global “Pull requests” rules in this worktree. Honour the user's PR instructions. Merge only on request.
+Without a remote explain and Finish. Otherwise verify every push destination and the entire range against the remote base. Stop on unrelated inherited work. Run the pre-push checks in [file-pr](../file-pr/SKILL.md). If file-pr finds a covering PR or blocks publication, go to Finish. If the remote branch already points to the inspected commit, skip only the push and continue to PR lookup. Otherwise push only the inspected commit with `git push --no-follow-tags --no-recurse-submodules origin <sha>:refs/heads/<branch>`. Use file-pr to recheck for an existing PR and file only if needed. Follow the [PR workflow](../pr/SKILL.md) in Open mode in this worktree. Honour the user's PR instructions. Merge only on request.
 
 ## Finish
 
