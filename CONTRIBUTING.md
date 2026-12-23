@@ -1,6 +1,6 @@
 # Contributing to config-template
 
-Work from a clean clone of the public template. Keep personal dotfiles, hostnames, network details and credentials out of examples, logs and screenshots.
+Fork the public template and work from a clean clone of your fork. Keep personal dotfiles, hostnames, network details and credentials out of examples, logs and screenshots.
 
 ## Test a change
 
